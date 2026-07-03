@@ -1,0 +1,33 @@
+<div class="login-container">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white text-center">
+      <h4>PharmaTrack Burkina</h4>
+      <p class="mb-0">Connexion à votre compte</p>
+    </div>
+    <div class="card-body p-4">
+      <form (ngSubmit)="login()">
+        <div class="mb-3">
+          <label for="email" class="form-label">Email</label>
+          <input
+            type="email"
+            class="form-control"
+            id="email"
+            [(ngModel)]="credentials.email"
+            name="email"
+            required>
+        </div>
+        <div class="mb-3">
+          <label for="password" class="form-label">Mot de passe</label>
+          <input
+            type="password"
+            class="form-control"
+            id="password"
+            [(ngModel)]="credentials.password"
+            name="password"
+            required>
+        </div>
+        <button type="submit" class="btn btn-primary w-100">Se connecter</button>
+      </form>
+    </div>
+  </div>
+</div>

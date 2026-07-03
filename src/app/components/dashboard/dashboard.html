@@ -1,0 +1,265 @@
+<div class="dashboard-container">
+  <!-- En-tête du dashboard -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <i class="fas fa-tachometer-alt"></i>
+        Tableau de Bord
+      </h1>
+      <p class="page-subtitle">Aperçu de votre activité pharmaceutique</p>
+    </div>
+    <div class="header-actions">
+      <div class="date-selector">
+        <i class="fas fa-calendar"></i>
+        <select class="form-select-sm">
+          <option>Aujourd'hui</option>
+          <option>Cette semaine</option>
+          <option>Ce mois</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cartes de statistiques -->
+  <div class="stats-grid">
+    <!-- Chiffre d'affaires -->
+    <div class="stat-card revenue">
+      <div class="stat-icon">
+        <i class="fas fa-money-bill-wave"></i>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-value">{{ totalSalesToday | currency:'XOF':'symbol':'1.0-0' }}</h3>
+        <p class="stat-label">Chiffre d'Affaires</p>
+        <div class="stat-trend positive">
+          <i class="fas fa-arrow-up"></i>
+          <span>12% ce mois</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Total médicaments -->
+    <div class="stat-card products">
+      <div class="stat-icon">
+        <i class="fas fa-pills"></i>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-value">{{ totalMedicines }}</h3>
+        <p class="stat-label">Médicaments en Stock</p>
+        <div class="stat-trend">
+          <i class="fas fa-box"></i>
+          <span>{{ lowStockMedicines.length }} alertes</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ventes du jour -->
+    <div class="stat-card sales">
+      <div class="stat-icon">
+        <i class="fas fa-shopping-cart"></i>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-value">24</h3>
+        <p class="stat-label">Ventes Aujourd'hui</p>
+        <div class="stat-trend positive">
+          <i class="fas fa-arrow-up"></i>
+          <span>8% vs hier</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alertes stock -->
+    <div class="stat-card alerts">
+      <div class="stat-icon">
+        <i class="fas fa-exclamation-triangle"></i>
+      </div>
+      <div class="stat-content">
+        <h3 class="stat-value">{{ lowStockMedicines.length }}</h3>
+        <p class="stat-label">Alertes Stock</p>
+        <div class="stat-trend negative">
+          <i class="fas fa-clock"></i>
+          <span>À réapprovisionner</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section principale -->
+  <div class="dashboard-main">
+    <!-- Graphiques et alertes -->
+    <div class="main-grid">
+      <!-- Graphique des ventes -->
+      <div class="chart-section">
+        <div class="section-header">
+          <h3><i class="fas fa-chart-line"></i> Performance des Ventes</h3>
+          <div class="section-actions">
+            <button class="btn btn-outline">7j</button>
+            <button class="btn btn-outline active">30j</button>
+            <button class="btn btn-outline">90j</button>
+          </div>
+        </div>
+        <div class="chart-container">
+          <div class="chart-placeholder">
+            <i class="fas fa-chart-bar"></i>
+            <p>Graphique des ventes</p>
+            <small>Intégration Chart.js à venir</small>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alertes stock critique -->
+      <div class="alerts-section">
+        <div class="section-header">
+          <h3><i class="fas fa-bell"></i> Alertes Stock</h3>
+          <span class="badge badge-danger">{{ lowStockMedicines.length }}</span>
+        </div>
+        <div class="alerts-list">
+          <div *ngIf="lowStockMedicines.length === 0" class="empty-state">
+            <i class="fas fa-check-circle"></i>
+            <p>Aucune alerte stock</p>
+            <small>Tous les médicaments sont bien approvisionnés</small>
+          </div>
+         
+          <div *ngFor="let medicine of lowStockMedicines"
+               class="alert-item"
+               [class.critical]="medicine.quantity <= 5">
+            <div class="alert-icon">
+              <i class="fas" [class.fa-exclamation-triangle]="medicine.quantity > 5"
+                 [class.fa-skull-crossbones]="medicine.quantity <= 5"></i>
+            </div>
+            <div class="alert-content">
+              <h4>{{ medicine.name }}</h4>
+              <p>Stock: {{ medicine.quantity }} unités</p>
+              <small>Seuil: {{ medicine.alertThreshold }} unités</small>
+            </div>
+            <div class="alert-level" [class.critical]="medicine.quantity <= 5">
+              {{ medicine.quantity <= 5 ? 'CRITIQUE' : 'FAIBLE' }}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section secondaire -->
+    <div class="secondary-grid">
+      <!-- Médicaments populaires -->
+      <div class="popular-section">
+        <div class="section-header">
+          <h3><i class="fas fa-fire"></i> Médicaments Populaires</h3>
+        </div>
+        <div class="popular-list">
+          <div class="popular-item">
+            <div class="medal">🥇</div>
+            <div class="product-info">
+              <strong>Paracétamol</strong>
+              <span>45 ventes cette semaine</span>
+            </div>
+            <div class="sales-count">45</div>
+          </div>
+          <div class="popular-item">
+            <div class="medal">🥈</div>
+            <div class="product-info">
+              <strong>Amoxicilline</strong>
+              <span>32 ventes cette semaine</span>
+            </div>
+            <div class="sales-count">32</div>
+          </div>
+          <div class="popular-item">
+            <div class="medal">🥉</div>
+            <div class="product-info">
+              <strong>Vitamine C</strong>
+              <span>28 ventes cette semaine</span>
+            </div>
+            <div class="sales-count">28</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions rapides -->
+      <div class="quick-actions-section">
+        <div class="section-header">
+          <h3><i class="fas fa-bolt"></i> Actions Rapides</h3>
+        </div>
+        <div class="actions-grid">
+          <a routerLink="/add-medicine" class="action-card">
+            <div class="action-icon primary">
+              <i class="fas fa-plus"></i>
+            </div>
+            <span>Ajouter Médicament</span>
+          </a>
+         
+          <a routerLink="/sales" class="action-card">
+            <div class="action-icon success">
+              <i class="fas fa-cash-register"></i>
+            </div>
+            <span>Nouvelle Vente</span>
+          </a>
+         
+          <a routerLink="/medicines" class="action-card">
+            <div class="action-icon warning">
+              <i class="fas fa-clipboard-list"></i>
+            </div>
+            <span>Voir Stock</span>
+          </a>
+         
+          <a routerLink="/reports" class="action-card">
+            <div class="action-icon info">
+              <i class="fas fa-chart-pie"></i>
+            </div>
+            <span>Rapports</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- NOUVELLE SECTION : Modules Administratifs -->
+<div class="admin-modules-section">
+  <div class="section-header">
+    <h3><i class="fas fa-th-large"></i> Modules Administratifs</h3>
+  </div>
+  <div class="modules-grid">
+    <a routerLink="/invoicing" class="module-card">
+      <div class="module-icon">
+        <i class="fas fa-file-invoice-dollar"></i>
+      </div>
+      <div class="module-content">
+        <h4>Facturation</h4>
+        <p>Gestion des factures clients</p>
+        <span class="module-badge">Nouveau</span>
+      </div>
+    </a>
+   
+    <a routerLink="/reports" class="module-card">
+      <div class="module-icon">
+        <i class="fas fa-chart-bar"></i>
+      </div>
+      <div class="module-content">
+        <h4>Rapports</h4>
+        <p>Analyses et statistiques</p>
+        <span class="module-badge">Nouveau</span>
+      </div>
+    </a>
+   
+    <a routerLink="/suppliers" class="module-card">
+      <div class="module-icon">
+        <i class="fas fa-truck-loading"></i>
+      </div>
+      <div class="module-content">
+        <h4>Fournisseurs</h4>
+        <p>Gestion des approvisionnements</p>
+        <span class="module-badge">Nouveau</span>
+      </div>
+    </a>
+   
+    <a routerLink="/settings" class="module-card">
+      <div class="module-icon">
+        <i class="fas fa-sliders-h"></i>
+      </div>
+      <div class="module-content">
+        <h4>Paramètres</h4>
+        <p>Configuration système</p>
+        <span class="module-badge">Nouveau</span>
+      </div>
+    </a>
+  </div>
+</div>

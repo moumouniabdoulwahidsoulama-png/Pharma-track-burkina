@@ -1,0 +1,95 @@
+<div class="reports-container">
+  <div class="reports-header">
+    <h1><i class="fas fa-chart-bar"></i> Rapports et Statistiques</h1>
+    <div class="report-controls">
+      <select [(ngModel)]="reportType" class="form-select" (change)="generateReport()">
+        <option value="sales">Rapport des Ventes</option>
+        <option value="inventory">Rapport de Stock</option>
+        <option value="performance">Performance</option>
+      </select>
+     
+      <select [(ngModel)]="dateRange" class="form-select" (change)="generateReport()">
+        <option value="today">Aujourd'hui</option>
+        <option value="week">Cette Semaine</option>
+        <option value="month">Ce Mois</option>
+        <option value="custom">Personnalisé</option>
+      </select>
+
+      <button class="btn btn-success" (click)="exportToExcel()">
+        <i class="fas fa-file-excel"></i> Excel
+      </button>
+      <button class="btn btn-danger" (click)="exportToPDF()">
+        <i class="fas fa-file-pdf"></i> PDF
+      </button>
+    </div>
+  </div>
+
+  <div class="reports-grid">
+    <!-- Cartes de statistiques -->
+    <div class="stats-cards">
+      <div class="stat-card">
+        <div class="stat-icon sales">
+          <i class="fas fa-money-bill-wave"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ reportsData.totalSales | currency:'XOF':'symbol':'1.0-0' }}</h3>
+          <p>Chiffre d'Affaires</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon products">
+          <i class="fas fa-pills"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ reportsData.totalMedicines }}</h3>
+          <p>Médicaments en Stock</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon alerts">
+          <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-info">
+          <h3>{{ reportsData.lowStock?.length || 0 }}</h3>
+          <p>Alertes Stock</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top des ventes -->
+    <div class="report-section">
+      <div class="section-header">
+        <h3><i class="fas fa-trophy"></i> Top des Ventes</h3>
+      </div>
+      <div class="top-sales-list">
+        <div *ngFor="let item of reportsData.topSelling; let i = index" class="top-sale-item">
+          <div class="rank">#{{ i + 1 }}</div>
+          <div class="product-info">
+            <strong>{{ item.name }}</strong>
+            <span>{{ item.quantity }} unités</span>
+          </div>
+          <div class="revenue">{{ item.revenue | currency:'XOF':'symbol':'1.0-0' }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stock faible -->
+    <div class="report-section">
+      <div class="section-header">
+        <h3><i class="fas fa-exclamation-circle"></i> Stock Faible</h3>
+      </div>
+      <div class="low-stock-list">
+        <div *ngFor="let item of reportsData.lowStock" class="stock-item">
+          <div class="medicine-name">{{ item.name }}</div>
+          <div class="stock-info">
+            <span class="stock-quantity">{{ item.currentStock }}</span>
+            <span class="stock-threshold">/ {{ item.alertThreshold }}</span>
+          </div>
+          <div class="stock-status warning">Faible</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

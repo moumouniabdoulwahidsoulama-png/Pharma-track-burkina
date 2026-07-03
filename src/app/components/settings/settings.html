@@ -1,0 +1,132 @@
+<div class="settings-container">
+  <div class="settings-header">
+    <h2>⚙️ Paramètres de l'Application</h2>
+    <p class="settings-subtitle">Gérez les préférences et configurations de PharmaTrack</p>
+  </div>
+
+  <div class="settings-grid">
+    <!-- Section Informations Pharmacie -->
+    <div class="settings-card">
+      <div class="card-header">
+        <div class="card-icon">🏥</div>
+        <h3>Informations de la Pharmacie</h3>
+      </div>
+     
+      <div class="form-group">
+        <label for="pharmacyName">Nom de la pharmacie *</label>
+        <input type="text" id="pharmacyName" [(ngModel)]="pharmacyName"
+               placeholder="Ex: Pharmacie du Centre">
+        <span class="helper-text">Nom officiel de votre établissement</span>
+      </div>
+     
+      <div class="form-group">
+        <label for="pharmacyAddress">Adresse complète</label>
+        <textarea id="pharmacyAddress" [(ngModel)]="pharmacyAddress"
+                  placeholder="Adresse, ville, région..." rows="3"></textarea>
+      </div>
+     
+      <div class="form-row">
+        <div class="form-group">
+          <label for="phone">Téléphone</label>
+          <input type="tel" id="phone" [(ngModel)]="phone" placeholder="+226 XX XX XX XX">
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input type="email" id="email" [(ngModel)]="email" placeholder="contact@pharmacie.bf">
+        </div>
+      </div>
+    </div>
+
+    <!-- Section Configuration Stock -->
+    <div class="settings-card">
+      <div class="card-header">
+        <div class="card-icon">📦</div>
+        <h3>Gestion des Stocks</h3>
+      </div>
+     
+      <div class="form-group">
+        <label for="lowStockThreshold">Seuil d'alerte stock bas</label>
+        <div class="input-with-unit">
+          <input type="number" id="lowStockThreshold" [(ngModel)]="lowStockThreshold"
+                 min="1" max="100">
+          <span class="unit">unités</span>
+        </div>
+        <span class="helper-text">Alerte lorsque le stock est inférieur à cette valeur</span>
+      </div>
+     
+      <div class="form-group">
+        <label for="expiryAlert">Alerte expiration (jours)</label>
+        <div class="input-with-unit">
+          <input type="number" id="expiryAlert" [(ngModel)]="expiryAlertDays"
+                 min="1" max="365">
+          <span class="unit">jours</span>
+        </div>
+        <span class="helper-text">Alerte avant la date d'expiration</span>
+      </div>
+    </div>
+
+    <!-- Section Préférences -->
+    <div class="settings-card">
+      <div class="card-header">
+        <div class="card-icon">🎛️</div>
+        <h3>Préférences</h3>
+      </div>
+     
+      <div class="toggle-group">
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="autoBackup">
+          <span class="toggle-slider"></span>
+          Sauvegarde automatique
+        </label>
+        <span class="helper-text">Sauvegarde les données quotidiennement</span>
+      </div>
+     
+      <div class="toggle-group">
+        <label class="toggle-label">
+          <input type="checkbox" [(ngModel)]="lowStockNotifications">
+          <span class="toggle-slider"></span>
+          Notifications stock bas
+        </label>
+        <span class="helper-text">Alerte pour les stocks critiques</span>
+      </div>
+     
+      <div class="form-group">
+        <label for="currency">Devise</label>
+        <select id="currency" [(ngModel)]="currency">
+          <option value="FCFA">FCFA - Franc CFA</option>
+          <option value="EUR">EUR - Euro</option>
+          <option value="USD">USD - Dollar US</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Section Sécurité -->
+    <div class="settings-card">
+      <div class="card-header">
+        <div class="card-icon">🔒</div>
+        <h3>Sécurité</h3>
+      </div>
+     
+      <div class="form-group">
+        <label for="sessionTimeout">Délai de session (minutes)</label>
+        <input type="number" id="sessionTimeout" [(ngModel)]="sessionTimeout"
+               min="5" max="240">
+        <span class="helper-text">Déconnexion automatique après inactivité</span>
+      </div>
+     
+      <button class="btn-change-password" (click)="changePassword()">
+        🔑 Modifier le mot de passe
+      </button>
+    </div>
+  </div>
+
+  <!-- Actions -->
+  <div class="settings-actions">
+    <button class="btn-secondary" (click)="resetToDefault()">
+      🔄 Restaurer les valeurs par défaut
+    </button>
+    <button class="btn-primary" (click)="saveSettings()">
+      💾 Sauvegarder les modifications
+    </button>
+  </div>
+</div>

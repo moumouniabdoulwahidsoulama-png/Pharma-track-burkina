@@ -1,0 +1,230 @@
+<div class="suppliers-container">
+  <div class="header">
+    <h2>🏢 Gestion des Fournisseurs</h2>
+    <button class="btn-primary" (click)="showAddForm = !showAddForm">
+      {{ showAddForm ? '✕ Annuler' : '+ Ajouter Fournisseur' }}
+    </button>
+  </div>
+
+  <!-- Formulaire d'ajout -->
+  <div class="add-form" *ngIf="showAddForm">
+    <div class="form-header">
+      <h3>➕ Nouveau Fournisseur</h3>
+      <div class="form-steps">Étape 1 sur 1</div>
+    </div>
+   
+    <form (ngSubmit)="submitSupplier()" class="supplier-form">
+      <!-- Informations de base -->
+      <div class="form-section">
+        <h4>📋 Informations de Base</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="supplierName">Nom du fournisseur *</label>
+            <input type="text" id="supplierName" [(ngModel)]="newSupplier.name"
+                   name="name" required placeholder="Ex: Laboratoire Pharma-BF">
+            <span class="helper-text">Nom officiel de l'entreprise</span>
+          </div>
+          <div class="form-group">
+            <label for="supplierType">Type de fournisseur</label>
+            <select id="supplierType" [(ngModel)]="newSupplier.type" name="type">
+              <option value="laboratoire">Laboratoire</option>
+              <option value="distributeur">Distributeur</option>
+              <option value="grossiste">Grossiste</option>
+              <option value="importateur">Importateur</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Informations de contact -->
+      <div class="form-section">
+        <h4>📞 Informations de Contact</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Téléphone principal *</label>
+            <input type="tel" id="phone" [(ngModel)]="newSupplier.phone"
+                   name="phone" required placeholder="+226 XX XX XX XX">
+          </div>
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" [(ngModel)]="newSupplier.email"
+                   name="email" placeholder="contact@entreprise.bf">
+          </div>
+        </div>
+       
+        <div class="form-group">
+          <label for="address">Adresse complète</label>
+          <textarea id="address" [(ngModel)]="newSupplier.address"
+                    name="address" rows="3"
+                    placeholder="Adresse, ville, région..."></textarea>
+        </div>
+      </div>
+
+      <!-- Informations supplémentaires -->
+      <div class="form-section">
+        <h4>📊 Informations Supplémentaires</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="contactPerson">Personne de contact</label>
+            <input type="text" id="contactPerson" [(ngModel)]="newSupplier.contactPerson"
+                   name="contactPerson" placeholder="Nom du responsable">
+          </div>
+          <div class="form-group">
+            <label for="paymentTerms">Conditions de paiement</label>
+            <select id="paymentTerms" [(ngModel)]="newSupplier.paymentTerms" name="paymentTerms">
+              <option value="30">30 jours</option>
+              <option value="60">60 jours</option>
+              <option value="comptant">Comptant</option>
+            </select>
+          </div>
+        </div>
+       
+        <div class="toggle-group">
+          <label class="toggle-label">
+            <input type="checkbox" [(ngModel)]="newSupplier.active" name="active" checked>
+            <span class="toggle-slider"></span>
+            Fournisseur actif
+          </label>
+          <span class="helper-text">Désactivez pour archiver le fournisseur</span>
+        </div>
+      </div>
+
+      <!-- Aperçu avant enregistrement -->
+      <div class="preview-section" *ngIf="newSupplier.name">
+        <h4>👁️ Aperçu</h4>
+        <div class="preview-card">
+          <div class="preview-header">
+            <strong>{{ newSupplier.name }}</strong>
+            <span class="preview-badge" [class.active]="newSupplier.active">
+              {{ newSupplier.active ? 'Actif' : 'Inactif' }}
+            </span>
+          </div>
+          <div class="preview-details">
+            <p *ngIf="newSupplier.phone">📞 {{ newSupplier.phone }}</p>
+            <p *ngIf="newSupplier.email">📧 {{ newSupplier.email }}</p>
+            <p *ngIf="newSupplier.type">🏷️ {{ getSupplierTypeLabel(newSupplier.type) }}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions du formulaire -->
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelAdd()">
+          ↩️ Annuler
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="!isFormValid()">
+          💾 Enregistrer le Fournisseur
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Liste des fournisseurs -->
+  <div class="suppliers-content" *ngIf="!showAddForm">
+    <!-- Statistiques -->
+    <div class="suppliers-stats">
+      <div class="stat-card">
+        <div class="stat-icon">🏢</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ suppliers.length }}</div>
+          <div class="stat-label">Fournisseurs total</div>
+        </div>
+      </div>
+     
+      <div class="stat-card">
+        <div class="stat-icon">✅</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getActiveSuppliersCount() }}</div>
+          <div class="stat-label">Fournisseurs actifs</div>
+        </div>
+      </div>
+     
+      <div class="stat-card">
+        <div class="stat-icon">📦</div>
+        <div class="stat-content">
+          <div class="stat-value">{{ getTotalProducts() }}</div>
+          <div class="stat-label">Médicaments fournis</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recherche et filtres -->
+    <div class="suppliers-controls">
+      <div class="search-bar">
+        <input type="text" placeholder="🔍 Rechercher un fournisseur..."
+               [(ngModel)]="searchTerm" (input)="filterSuppliers()">
+      </div>
+     
+      <div class="filters">
+        <select [(ngModel)]="statusFilter" (change)="filterSuppliers()">
+          <option value="all">Tous les statuts</option>
+          <option value="active">Actifs seulement</option>
+          <option value="inactive">Inactifs seulement</option>
+        </select>
+       
+        <select [(ngModel)]="typeFilter" (change)="filterSuppliers()">
+          <option value="all">Tous les types</option>
+          <option value="laboratoire">Laboratoires</option>
+          <option value="distributeur">Distributeurs</option>
+          <option value="grossiste">Grossistes</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Grille des fournisseurs -->
+    <div class="suppliers-grid">
+      <div class="supplier-card" *ngFor="let supplier of filteredSuppliers"
+           [class.inactive]="!supplier.active">
+        <div class="supplier-header">
+          <h3>{{ supplier.name }}</h3>
+          <div class="supplier-badges">
+            <span class="status-badge" [class.active]="supplier.active">
+              {{ supplier.active ? 'Actif' : 'Inactif' }}
+            </span>
+            <span class="type-badge">{{ getSupplierTypeLabel(supplier.type) }}</span>
+          </div>
+        </div>
+       
+        <div class="supplier-contact">
+          <p *ngIf="supplier.phone">📞 {{ supplier.phone }}</p>
+          <p *ngIf="supplier.email">📧 {{ supplier.email }}</p>
+          <p *ngIf="supplier.address">📍 {{ supplier.address }}</p>
+          <p *ngIf="supplier.contactPerson">👤 {{ supplier.contactPerson }}</p>
+        </div>
+       
+        <div class="supplier-info">
+          <div class="info-item">
+            <span class="info-label">Médicaments fournis:</span>
+            <span class="info-value">{{ supplier.productCount }}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Conditions paiement:</span>
+            <span class="info-value">{{ supplier.paymentTerms }} jours</span>
+          </div>
+        </div>
+       
+        <div class="supplier-actions">
+          <button class="btn-edit" (click)="editSupplier(supplier)">
+            ✏️ Modifier
+          </button>
+          <button class="btn-delete" (click)="deleteSupplier(supplier)">
+            🗑️ Supprimer
+          </button>
+          <button class="btn-products" (click)="viewProducts(supplier)">
+            📦 Produits
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Message si aucun fournisseur -->
+    <div *ngIf="filteredSuppliers.length === 0" class="no-suppliers">
+      <div class="no-data-icon">🏢</div>
+      <h3>Aucun fournisseur trouvé</h3>
+      <p>Commencez par ajouter votre premier fournisseur</p>
+      <button class="btn-primary" (click)="showAddForm = true">
+        + Ajouter un Fournisseur
+      </button>
+    </div>
+  </div>
+</div>

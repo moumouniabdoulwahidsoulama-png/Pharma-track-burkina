@@ -1,0 +1,249 @@
+<div class="add-medicine-container">
+  <div class="header">
+    <h2>Ajouter un Nouveau Médicament</h2>
+    <button class="back-button" (click)="goBack()">← Retour</button>
+  </div>
+
+  <form (ngSubmit)="addMedicine()" class="medicine-form">
+    <div class="form-group">
+      <label for="name">Nom du Médicament *</label>
+      <input
+        type="text"
+        id="name"
+        [(ngModel)]="medicine.name"
+        name="name"
+        required
+        placeholder="Entrez le nom du médicament"
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="category">Catégorie *</label>
+      <input
+        type="text"
+        id="category"
+        [(ngModel)]="medicine.category"
+        name="category"
+        required
+        placeholder="Entrez la catégorie"
+      >
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="price">Prix (€) *</label>
+        <input
+          type="number"
+          id="price"
+          [(ngModel)]="medicine.price"
+          name="price"
+          min="0"
+          step="0.01"
+          required
+          placeholder="0.00"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="quantity">Quantité *</label>
+        <input
+          type="number"
+          id="quantity"
+          [(ngModel)]="medicine.quantity"
+          name="quantity"
+          min="0"
+          required
+          placeholder="0"
+        >
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="expirationDate">Date d'Expiration *</label>
+      <input
+        type="date"
+        id="expirationDate"
+        [(ngModel)]="medicine.expirationDate"
+        name="expirationDate"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="alertThreshold">Seuil d'Alerte</label>
+      <input
+        type="number"
+        id="alertThreshold"
+        [(ngModel)]="medicine.alertThreshold"
+        name="alertThreshold"
+        min="0"
+        placeholder="10"
+      >
+      <small>Le système alertera quand la quantité sera inférieure à cette valeur</small>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="cancel-btn" (click)="goBack()">
+        Annuler
+      </button>
+      <button
+        type="submit"
+        class="submit-btn"
+        [disabled]="!isFormValid()"
+      >
+        Ajouter le Médicament
+      </button>
+    </div>
+  </form>
+
+  <style>
+    .add-medicine-container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid #e0e0e0;
+    }
+
+    .header h2 {
+      color: #2c3e50;
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .back-button {
+      background: #6c757d;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.3s;
+    }
+
+    .back-button:hover {
+      background: #5a6268;
+    }
+
+    .medicine-form {
+      background: white;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #2c3e50;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px;
+      border: 2px solid #ddd;
+      border-radius: 5px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+      box-sizing: border-box;
+    }
+
+    input:focus {
+      outline: none;
+      border-color: #3498db;
+    }
+
+    small {
+      display: block;
+      margin-top: 5px;
+      color: #7f8c8d;
+      font-size: 12px;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 15px;
+      justify-content: flex-end;
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .cancel-btn, .submit-btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 5px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .cancel-btn {
+      background: #95a5a6;
+      color: white;
+    }
+
+    .cancel-btn:hover {
+      background: #7f8c8d;
+    }
+
+    .submit-btn {
+      background: #27ae60;
+      color: white;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background: #219a52;
+    }
+
+    .submit-btn:disabled {
+      background: #bdc3c7;
+      cursor: not-allowed;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .add-medicine-container {
+        padding: 10px;
+      }
+     
+      .header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+      }
+     
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+     
+      .form-actions {
+        flex-direction: column;
+      }
+     
+      .cancel-btn, .submit-btn {
+        width: 100%;
+      }
+    }
+  </style>
+</div>

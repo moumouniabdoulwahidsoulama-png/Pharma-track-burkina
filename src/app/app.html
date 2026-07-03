@@ -1,0 +1,35 @@
+<!-- Header -->
+
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark" *ngIf="authService.isLoggedIn()">
+  <div class="container">
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Tableau de bord</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/medicines" routerLinkActive="active">Médicaments</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/sales" routerLinkActive="active">Ventes</a>
+        </li>
+        <li class="nav-item" *ngIf="authService.isAdmin()">
+          <a class="nav-link" routerLink="/add-medicine" routerLinkActive="active">Ajouter médicament</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="#" (click)="authService.logout(); $event.preventDefault()">Déconnexion</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container py-4">
+  <router-outlet></router-outlet>
+</main>

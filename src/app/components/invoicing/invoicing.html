@@ -1,0 +1,147 @@
+<div class="invoicing-container">
+  <div class="header">
+    <h2>🧾 Facturation</h2>
+    <button class="btn-primary" (click)="showInvoiceForm = !showInvoiceForm">
+      {{ showInvoiceForm ? '✕ Annuler' : '+ Nouvelle Facture' }}
+    </button>
+  </div>
+
+  <!-- Formulaire de nouvelle facture -->
+  <div class="invoice-form-container" *ngIf="showInvoiceForm">
+    <div class="form-header">
+      <h3>🆕 Nouvelle Facture</h3>
+      <div class="invoice-number">#{{ getNextInvoiceNumber() }}</div>
+    </div>
+   
+    <form (ngSubmit)="createInvoice()" class="invoice-form">
+      <!-- Informations client -->
+      <div class="form-section">
+        <h4>👤 Informations Client</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Nom du client *</label>
+            <input type="text" [(ngModel)]="newInvoice.clientName" name="clientName" required
+                   placeholder="Ex: Jean Kaboré">
+          </div>
+          <div class="form-group">
+            <label>Téléphone</label>
+            <input type="tel" [(ngModel)]="newInvoice.clientPhone" name="clientPhone"
+                   placeholder="+226 XX XX XX XX">
+          </div>
+        </div>
+      </div>
+
+      <!-- Articles de la facture -->
+      <div class="form-section">
+        <h4>🛒 Articles de la Facture</h4>
+       
+        <div class="invoice-items">
+          <div class="items-header">
+            <span>Médicament</span>
+            <span>Prix unit.</span>
+            <span>Quantité</span>
+            <span>Total</span>
+            <span>Action</span>
+          </div>
+         
+          <div class="item-row" *ngFor="let item of newInvoice.items; let i = index">
+            <select [(ngModel)]="item.medicineId" [name]="'medicine_' + i"
+                    (change)="onMedicineChange(i)" class="medicine-select">
+              <option value="">Sélectionner un médicament</option>
+              <option *ngFor="let med of availableMedicines" [value]="med.id"
+                      [disabled]="med.stock === 0">
+                {{ med.name }} - {{ med.price | currency:'FCFA' }} (Stock: {{ med.stock }})
+              </option>
+            </select>
+           
+            <span class="unit-price">{{ item.price | currency:'FCFA' }}</span>
+           
+            <input type="number" [(ngModel)]="item.quantity" [name]="'quantity_' + i"
+                   min="1" [max]="getMaxQuantity(item.medicineId)" placeholder="Qte"
+                   (input)="calculateTotal()" class="quantity-input">
+           
+            <span class="item-total">{{ (item.price * item.quantity) | currency:'FCFA' }}</span>
+           
+            <button type="button" class="btn-remove" (click)="removeItem(i)"
+                    [disabled]="newInvoice.items.length === 1">🗑️</button>
+          </div>
+        </div>
+       
+        <button type="button" class="btn-add-item" (click)="addItem()">
+          ➕ Ajouter un article
+        </button>
+      </div>
+
+      <!-- Total et actions -->
+      <div class="invoice-summary">
+        <div class="summary-row">
+          <span>Sous-total:</span>
+          <span>{{ invoiceTotal | currency:'FCFA' }}</span>
+        </div>
+        <div class="summary-row total">
+          <span>🟢 TOTAL:</span>
+          <span>{{ invoiceTotal | currency:'FCFA' }}</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancelInvoice()">
+          ↩️ Annuler
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="invoiceTotal === 0">
+          💾 Créer la Facture
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="invoice-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ totalInvoices }}</div>
+        <div class="stat-label">Factures ce mois</div>
+      </div>
+    </div>
+   
+    <div class="stat-card revenue">
+      <div class="stat-icon">💰</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ totalRevenue | currency:'FCFA' }}</div>
+        <div class="stat-label">Chiffre d'affaires</div>
+      </div>
+    </div>
+   
+    <div class="stat-card pending">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <div class="stat-value">{{ pendingInvoices }}</div>
+        <div class="stat-label">En attente</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des factures récentes -->
+  <div class="invoices-list">
+    <h3>📋 Factures Récentes</h3>
+   
+    <div class="invoice-item" *ngFor="let invoice of recentInvoices">
+      <div class="invoice-info">
+        <div class="invoice-main">
+          <strong>{{ invoice.id }}</strong>
+          <span class="client">{{ invoice.clientName }}</span>
+        </div>
+        <div class="invoice-date">{{ invoice.date | date:'dd/MM/yyyy à HH:mm' }}</div>
+      </div>
+      <div class="invoice-actions">
+        <div class="invoice-amount">{{ invoice.amount | currency:'FCFA' }}</div>
+        <button class="btn-view" (click)="viewInvoice(invoice)">👁️ Voir</button>
+      </div>
+    </div>
+   
+    <div *ngIf="recentInvoices.length === 0" class="no-invoices">
+      <p>Aucune facture pour le moment</p>
+    </div>
+  </div>
+</div>
